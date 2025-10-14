@@ -10,6 +10,9 @@ if [ -z "$NEW_VERSION" ]; then
 	exit 1
 fi
 
+# Remove v prefix from version if present
+NEW_VERSION=${NEW_VERSION#v}
+
 FORMULA_FILE=${FORMULA_FILE:-"$REPO_ROOT/fluentdo-agent.rb"}
 RELEASE_URL=${RELEASE_URL:-https://github.com/FluentDo/agent/releases/download/v$NEW_VERSION}
 
@@ -17,7 +20,10 @@ echo "Updating to version: $NEW_VERSION"
 echo "Release URL: $RELEASE_URL"
 
 # Get checksums
-curl -sSfLO "${RELEASE_URL}/sha256checksums.txt"
+if ! curl -sSfLO "${RELEASE_URL}/sha256checksums.txt" ; then
+	echo "Error: Could not download sha256checksums.txt from ${RELEASE_URL}"
+	exit 1
+fi
 
 SHA256_AMD64=$(grep 'agent_darwin_amd64' sha256checksums.txt | awk '{print $1}')
 SHA256_ARM64=$(grep 'agent_darwin_arm64' sha256checksums.txt | awk '{print $1}')
