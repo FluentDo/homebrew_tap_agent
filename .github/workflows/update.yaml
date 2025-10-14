@@ -13,7 +13,7 @@ on:
                 default: false
 jobs:
     trigger_update:
-        uses: ./.github/workflows/update.yaml
+        uses: ./.github/workflows/call-update-homebrew.yaml
         with:
             version: ${{ github.event.inputs.version }}
             dry-run: ${{ github.event.inputs.dry-run }}
