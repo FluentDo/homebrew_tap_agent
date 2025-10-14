@@ -1,0 +1,21 @@
+name: Trigger a version update in Homebrew tap
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Version to update to"
+                required: true
+                type: string
+            dry-run:
+                description: "If true, the workflow will not create a pull request"
+                required: false
+                type: boolean
+                default: false
+jobs:
+    trigger_update:
+        uses: ./.github/workflows/update.yaml
+        with:
+            version: ${{ github.event.inputs.version }}
+            dry-run: ${{ github.event.inputs.dry-run }}
+        secrets:
+            github-token: ${{ secrets.GITHUB_TOKEN }}

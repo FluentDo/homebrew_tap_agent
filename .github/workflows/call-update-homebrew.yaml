@@ -1,0 +1,56 @@
+name: Reusable workflow for updating Homebrew tap
+on:
+    workflow_call:
+        inputs:
+            version:
+                description: "Version to update to"
+                required: true
+                type: string
+            ref:
+                description: "Git reference for the workflow, in case we want to branch off something other than main"
+                required: false
+                type: string
+                default: "main"
+            dry-run:
+                description: "If true, the workflow will not create a pull request"
+                required: false
+                type: boolean
+                default: false
+        secrets:
+            github-token:
+                description: "GitHub token with permissions to run CI and create PRs"
+                required: true
+jobs:
+    update_homebrew_tap:
+        runs-on: ubuntu-latest
+        name: Create Pull Request to update Homebrew tap
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v5
+              with:
+                  repository: FluentDo/homebrew-fluentdo-agent
+                  token: ${{ secrets.github-token }}
+                  ref: ${{ inputs.ref }}
+
+            # https://jonathanruiz.dev/blog/deploy-app-homebrew-using-github-actions/
+            - name: Update Homebrew formula
+              run: scripts/update-version.sh ${{ inputs.version }}
+              shell: bash
+
+            - name: Debug
+              run: |
+                cat fluentdo-agent.rb
+                git status
+                git diff
+              shell: bash
+
+            - name: Create Pull Request
+              if: ${{ !inputs.dry-run }}
+              uses: peter-evans/create-pull-request@v5
+              with:
+                  token: ${{ secrets.github-token }}
+                  commit-message: Update to version ${{ inputs.version }}
+                  title: Update to version ${{ inputs.version }}
+                  body: This PR updates the Homebrew formula to version ${{ inputs.version }}.
+                  base: ${{ inputs.ref }}
+                  branch: update-to-${{ inputs.version }}
